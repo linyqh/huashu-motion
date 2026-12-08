@@ -22,7 +22,7 @@ export function probeVideo(file) {
   if (!s) throw new OmError(`${file} has no video stream`);
   const start = Number(j.format?.start_time) || 0;
   const pk = sh('ffprobe', ['-v', 'error', '-select_streams', 'v:0', '-show_entries', 'packet=pts_time', '-of', 'csv=p=0', file]);
-  const pts = pk.stdout.split('\n').filter((l) => l.trim() !== '').map(Number).filter(Number.isFinite).map((n) => n - start).sort((a, b) => a - b);
+  const pts = pk.stdout.split('\n').filter((l) => l.trim() !== '').map((l) => parseFloat(l)).filter(Number.isFinite).map((n) => n - start).sort((a, b) => a - b);
   if (!pts.length) throw new OmError(`${file} has no video frames`);
   return { pts, start, width: s.width, height: s.height, codec: s.codec_name, pixFmt: s.pix_fmt, colorSpace: s.color_space, transfer: s.color_transfer, primaries: s.color_primaries, duration: Number(j.format?.duration) || null };
 }
